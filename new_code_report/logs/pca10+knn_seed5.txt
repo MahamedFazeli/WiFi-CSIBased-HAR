@@ -1,0 +1,400 @@
+
+======================================================================================================================
+Method: pca10+knn | seed 5 | 22 folds to run
+======================================================================================================================
+
+[pca10+knn | seed 5] test participant P1, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       77.70% |       20.01% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P1: macro-F1 0.1335 | accuracy 0.1417
+    28    47    33     2     2     3     4
+     6     8    17    13    68     0     7
+    84    33     0     0     1     0     1
+    25     2    27     9    49     4     3
+    16    10    24     7    54     5     3
+    13    25    18    11    28    19     5
+     7   112     0     0     0     0     0
+
+[pca10+knn | seed 5] test participant P3, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       77.80% |       18.85% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P3: macro-F1 0.1378 | accuracy 0.1693
+    4    0   96    5    2   10    2
+   45   27   20    1    0   13   13
+    7    1   84   18    0    3    6
+    6    0   98    9    0    2    4
+    5    6   33    9    0   47   19
+   69    3   22    1   10    3   11
+    8    0   91    0    0    6   14
+
+[pca10+knn | seed 5] test participant P5, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       76.60% |       20.81% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P5: macro-F1 0.2795 | accuracy 0.2977
+    98    21     0     0     0     0     0
+    43    20     0     0     0    56     0
+    41     0    31     0     0    17    30
+     8     0    78    18     2     2    11
+     0     0   102     0     4     4     9
+    23     0    35     0     0    39    22
+     5     0    73     0     0     3    38
+
+[pca10+knn | seed 5] test participant P6, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       76.60% |       19.57% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P6: macro-F1 0.2458 | accuracy 0.2965
+   106     1     5     0     0     0     7
+    75    33     0     0     1     2     8
+    39    12    57     8     0     0     3
+     1    29    21    15    28    14    11
+     6    48    30     7    23     5     0
+    22    24    44    17     5     0     7
+     6    42    11     2    44     1    13
+
+[pca10+knn | seed 5] test participant P7, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       77.00% |       18.69% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P7: macro-F1 0.3453 | accuracy 0.3445
+   102    12     0     0     2     2     1
+    44    74     1     0     0     0     0
+     6     9    19     3    52    17    13
+     2     4    23    29     4     2    55
+     0     0    22     3    12     3    79
+     4    17    21     1     1    32    43
+     3    21     9     0    57    10    19
+
+[pca10+knn | seed 5] test participant P8, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       78.30% |       19.77% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P8: macro-F1 0.4152 | accuracy 0.4250
+    78     6     0     0     0    35     0
+     0   110     0     0     0     9     0
+     0     0    24     4    57    28     6
+     0     0    20    10    80     9     0
+     0     1    41     1    32    24    20
+     0     0    13     1     7    88    10
+     0     0     6     0    56    45    12
+
+[pca10+knn | seed 5] test participant P9, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       77.40% |       19.33% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P9: macro-F1 0.5354 | accuracy 0.5570
+   112     4     1     0     0     0     2
+     3   116     0     0     0     0     0
+     0     0     4     2    69    11    33
+     0     0     1    59    37     2    20
+     0     0     0     3    94     1    21
+     0     9     9     1     2    30    68
+     0     0     3     0    52    15    49
+
+[pca10+knn | seed 5] test participant P10, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       77.20% |       19.77% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P10: macro-F1 0.4465 | accuracy 0.4610
+   104     4     2     0     0     1     8
+     1   118     0     0     0     0     0
+     0     0     2     4    33    59    21
+     0     0     9    54    21     5    30
+     0     0     4    23    23     3    66
+     0     0    10    10    22    15    62
+     0     3     1     2     7    38    68
+
+[pca10+knn | seed 5] test participant P11, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       76.70% |       19.77% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P11: macro-F1 0.4723 | accuracy 0.4862
+   101    18     0     0     0     0     0
+     0   112     5     0     0     0     2
+     0     3    19    66     6     9    16
+     0     0     5    85    12     4    13
+     0     0    42     7    35     3    32
+     0     0    45     2     1     5    66
+     0     8    40     1     5    17    48
+
+[pca10+knn | seed 5] test participant P12, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       78.00% |       20.01% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P12: macro-F1 0.3848 | accuracy 0.4370
+   100     5     4     0     0     0    10
+     5   114     0     0     0     0     0
+     0     3     1     0     8     4   103
+     0     0     5    11    48     3    52
+     0     0     2    18    31    14    54
+     0     0     4     0     4     4   107
+     0     8     4     0     3     1   103
+
+[pca10+knn | seed 5] test participant P13, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       79.00% |       20.37% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P13: macro-F1 0.2098 | accuracy 0.2665
+   109     8     2     0     0     0     0
+    63    49     0     0     1     1     5
+    33     3    32    15     4     0    32
+    26     5    28     1    10    21    28
+    86     4     1     1     3     0    24
+    19    21     6     0     1     8    64
+    50     7    39     0     2     1    20
+
+[pca10+knn | seed 5] test participant P14, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       77.40% |       19.65% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P14: macro-F1 0.3712 | accuracy 0.3890
+    72    21     0     3    16     0     7
+     0    57     0     0     0     1    61
+     0     0     8    82    20     9     0
+     0     0     2   107     4     6     0
+     0     0    14    19    56    29     1
+     0     0    26    12    60    16     5
+     0     0    19     8    73    11     8
+
+[pca10+knn | seed 5] test participant P15, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       79.30% |       19.13% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P15: macro-F1 0.2443 | accuracy 0.2917
+   98   13    0    0    0    5    3
+   21   97    0    0    0    0    1
+    0   38    2    0    9   10   60
+    1   14    6    0   26   11   61
+    0    4    5    0   14   20   76
+    0   29    2    0   14   12   62
+    0   96    0    0    0    3   20
+
+[pca10+knn | seed 5] test participant P16, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       78.10% |       19.73% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P16: macro-F1 0.1424 | accuracy 0.1705
+    80    10     5     1     3     9    11
+     2     9    31     9    32     8    28
+    57     5    22     7     1     8    19
+    26    20     6    13     4     8    42
+    23    18     3    26     7    20    22
+     8     7    18    30    36     8    12
+   100     6     2     3     5     0     3
+
+[pca10+knn | seed 5] test participant P17, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       78.00% |       20.29% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P17: macro-F1 0.4311 | accuracy 0.4682
+    87    10     0     0     1    15     6
+     0   119     0     0     0     0     0
+     0     1     0    11    96     9     2
+     0     0     1    18    81    13     6
+     0     0     5     1   106     3     4
+     0     3     0     0    79    37     0
+     0     0     0     0    39    57    23
+
+[pca10+knn | seed 5] test participant P18, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       79.10% |       19.85% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P18: macro-F1 0.2852 | accuracy 0.3361
+    96     3     0     0     0    15     5
+     1   118     0     0     0     0     0
+     0     1     1     5     1    46    65
+    37    26     0     1    14     1    40
+     0     0     2     0     0    76    41
+     0     0     0     0     0    18   101
+     0     1     0     0     0    72    46
+
+[pca10+knn | seed 5] test participant P19, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       78.90% |       18.01% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P19: macro-F1 0.3321 | accuracy 0.3565
+   84   15    0    3    1    5   11
+   25   78    1    0   11    2    2
+    0   12   14    4   36   51    2
+    0    3   24   11   52    9   20
+    0    0    5    9   72   27    6
+    0    7    3    9   61   33    6
+    0   10    3    6   36   59    5
+
+[pca10+knn | seed 5] test participant P20, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       77.20% |       20.09% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P20: macro-F1 0.3452 | accuracy 0.3733
+    93    26     0     0     0     0     0
+     0    82    37     0     0     0     0
+     6     0    65    30    15     1     2
+     0     0    64     4    34     3    14
+     0     0    43     7    59     3     7
+     0     0   100     0    11     2     6
+    11     0    42    36    21     3     6
+
+[pca10+knn | seed 5] test participant P21, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       78.30% |       20.93% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P21: macro-F1 0.4101 | accuracy 0.4406
+   101     6     3     2     0     7     0
+     1   103     5     0     2     2     6
+     0     9    29     0    20    16    45
+     0    17    35    37    15     4    11
+     0     5     2     9    15     7    81
+     2    35    21     2     0     6    53
+     8    12     6     4     3    10    76
+
+[pca10+knn | seed 5] test participant P22, validation P25, P24, P23, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       78.10% |       19.69% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P22: macro-F1 0.4303 | accuracy 0.4766
+   105     4     2     0     0     8     0
+    53    65     0     0     0     1     0
+     2     0    26     9    53    28     1
+     0     4     4    35    66     9     1
+     3     0     1    14    91     7     3
+     0     5     6    10    12    72    14
+     3    46     8     1    13    45     3
+
+[pca10+knn | seed 5] test participant P23, validation P25, P24, P22, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       78.10% |       33.37% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P23: macro-F1 0.0711 | accuracy 0.0660
+     4    44     4     0     0    65     2
+    67    22     2     4     0    24     0
+     0    18    10     2     0    83     6
+     0   105     1     0     0    13     0
+    38    75     2     1     0     1     2
+   114     0     0     0     0     5     0
+     0     4     8    48     0    45    14
+
+[pca10+knn | seed 5] test participant P24, validation P25, P23, P22, training on 19 participants
+Windows: train 15827, validation 2499, test 833; features per window 2970
+Training on CPU (all cores).
+|======================================================================================================================|
+|  Epoch  |  Iteration  |  Time Elapsed  |   Training   |  Validation  |   Training   |  Validation  |  Base Learning  |
+|         |             |   (hh:mm:ss)   |   Accuracy   |   Accuracy   |     Loss     |     Loss     |      Rate       |
+|======================================================================================================================|
+|     fit |           - |       00:00:01 |       78.10% |       30.89% |            - |            - |               - |
+|======================================================================================================================|
+Test participant P24: macro-F1 0.1117 | accuracy 0.1405
+     0     0    79     9    14     3    14
+    70    20     3    21     0     0     5
+     0     0    71     7    18     1    22
+     0    11    38     4     1     0    65
+     2   106     1     1     1     0     8
+   103     5     3     0     1     0     7
+     0     3    24    53    16     2    21

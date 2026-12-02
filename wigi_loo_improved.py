@@ -31,6 +31,14 @@ Extra rules for this study
   * Every method is run with several seeds; results are stored per fold, so an interrupted run
     resumes where it stopped.
 
+K-nearest neighbours (no neural network)
+  Add "+knn" to a preprocessing method, e.g. "none+knn" or "norm_recording+knn", to classify with k-nearest
+  neighbours instead of the ResNet50. Every 2 s window becomes 2,970 hand-crafted features (11 statistics for
+  each of the 270 channels), the features are standardized with the training windows' mean and standard
+  deviation, and the 15 nearest training windows vote. Nothing is trained, so a fold takes seconds to minutes
+  and needs no GPU. The same folds, validation people, windows, preprocessing and metric are used.
+  "+knn" cannot be combined with "+adabn" (KNN has no batch norm) or "+idle".
+
 Usage
   python wigi_loo_improved.py           run the experiments (resumable), then write the report
   python wigi_loo_improved.py --report  only rebuild the report from the stored results
@@ -55,6 +63,9 @@ from scipy.io import loadmat
 from scipy.signal import butter, filtfilt
 from scipy.stats import wilcoxon
 from sklearn.metrics import confusion_matrix, f1_score
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 from torch.utils.data import DataLoader, TensorDataset
 
 # ---------------------------------------------------------------------------
@@ -97,13 +108,28 @@ NUM_CLASSES = len(ACTIVITIES)
 
 
 #   <method>+idle  the same method, with idle windows dropped (see IDLE_* below), e.g. "none+idle"
-METHODS = [ "none+adabn", "norm_recording+adabn"]                   # run the no-preprocessing baseline first
+#   <method>+knn   the same preprocessing, but k-nearest neighbours on hand-crafted features instead of the
+#                  ResNet50 (see KNN_* below), e.g. "none+knn", "norm_recording+knn"
+METHODS = ["none+knn", "norm_recording+knn", "butter+knn", "dwt+knn", "pca10+knn"]
+#METHODS = [ "none+adabn", "norm_recording+adabn"]                   # ResNet50 runs; run the no-preprocessing baseline first
 BASELINE = "none"
-SEEDS = [5]                           # one seed first
+SEEDS = [5]                           # one seed first (KNN is deterministic: one seed is enough)
 TEST_IDS = None                       # None = every participant except the last ID (22 folds)
 #TEST_IDS = [1, 11, 14]               # pilot: 3 folds first
 #SEEDS = [5, 6, 7]
 #TEST_IDS = None            # None = every participant except the validation one; or e.g. [1, 3, 5]
+
+# Which methods the report lists. None = every method stored in the results file (ResNet50 and KNN together).
+# A list restricts it, e.g. ["none"] + ["none+knn", "norm_recording+knn"] for the baseline and the KNN runs only.
+REPORT_METHODS = None
+
+# k-nearest neighbours ("+knn" methods): features of every window, computed per channel, then standardized
+KNN_PARAMS = dict(n_neighbors=15, weights="uniform", n_jobs=-1)
+KNN_TIME_FEATURES = ["mean", "log_std", "q1", "median", "q3", "log_iqr", "log_mad", "log_range"]
+KNN_FREQ_FEATURES = ["log_energy", "spectral_entropy", "dominant_freq"]   # of the window with its mean removed, DC bin dropped
+KNN_FEATURES = KNN_TIME_FEATURES + KNN_FREQ_FEATURES                      # 11 per channel = 2,970 features
+KNN_TRAIN_ACC_WINDOWS = 1000      # training accuracy in the table: on this many random training windows (0 = '-')
+FEATURE_EPS = 1e-6
 
 # Idle-window dropping, used by every method whose name ends in "+idle"
 IDLE_FACTOR = 0.7          # drop windows with activity < IDLE_FACTOR x the recording's median (0 < factor <= 1)
@@ -265,9 +291,17 @@ IDLE_KEEP = {}     # (label, participant ID) -> boolean mask over the windows of
 
 
 def split_method(method):
-    """'pca10+idle' -> ('pca10', True); 'pca10' -> ('pca10', False). A trailing '+adabn' is ignored here."""
-    method = method[:-len("+adabn")] if method.endswith("+adabn") else method
+    """'pca10+idle' -> ('pca10', True); 'pca10' -> ('pca10', False). A trailing '+adabn' or '+knn' is ignored here."""
+    for suffix in ("+adabn", "+knn"):
+        if method.endswith(suffix):
+            method = method[:-len(suffix)]
+            break
     return (method[:-len("+idle")], True) if method.endswith("+idle") else (method, False)
+
+
+def uses_knn(method):
+    """'none+knn' / 'norm_recording+knn' -> True."""
+    return method.endswith("+knn")
 
 
 def uses_adabn(method):
@@ -628,6 +662,118 @@ def run_fold(method, seed, recs, stats, train_ids, val_ids, test_pid, device, on
 
 
 # ---------------------------------------------------------------------------
+# K-nearest neighbours ("+knn" methods)
+# ---------------------------------------------------------------------------
+_KNN_CACHE = {"base": None, "feats": None}      # features of all recordings for the current preprocessing (no fitting)
+
+
+def window_features(frames):
+    """frames (n, 270, 200) -> (n, len(KNN_FEATURES) * 270). One block of 270 values per feature name."""
+    x = np.asarray(frames, dtype=np.float32)
+    mean = x.mean(axis=2)
+    std = x.std(axis=2)
+    q1, med, q3 = np.percentile(x, [25, 50, 75], axis=2)
+    iqr = q3 - q1
+    mad = np.median(np.abs(x - med[:, :, None]), axis=2)
+    rng = x.max(axis=2) - x.min(axis=2)
+    power = np.abs(np.fft.rfft(x - mean[:, :, None], axis=2)) ** 2          # (n, 270, 101)
+    power = power[:, :, 1:]                                                  # drop the DC bin
+    energy = power.sum(axis=2)
+    p = power / (energy[:, :, None] + FEATURE_EPS)
+    entropy = -(p * np.log(p + FEATURE_EPS)).sum(axis=2)
+    dominant = power.argmax(axis=2).astype(np.float32) + 1                   # frequency bin (0.5 Hz per bin)
+    table = {"mean": mean, "log_std": np.log(std + FEATURE_EPS), "q1": q1, "median": med, "q3": q3,
+             "log_iqr": np.log(iqr + FEATURE_EPS), "log_mad": np.log(mad + FEATURE_EPS),
+             "log_range": np.log(rng + FEATURE_EPS), "log_energy": np.log(energy + FEATURE_EPS),
+             "spectral_entropy": entropy, "dominant_freq": dominant}
+    unknown = [f for f in KNN_FEATURES if f not in table]
+    if unknown:
+        raise ValueError(f"unknown feature names {unknown}; choose from {sorted(table)}")
+    return np.concatenate([table[f].astype(np.float32) for f in KNN_FEATURES], axis=1)
+
+
+def knn_features(recs, method, state, ids):
+    """feats[(label, pid)] = (119, n_features): the same preprocessing and windows as the ResNet50 methods."""
+    feats = {}
+    for _, label in ACTIVITIES:
+        for pid in ids:
+            x = apply_stream(method, recs[label][pid], state)
+            frames = apply_window(method, overlap(x))
+            assert len(frames) == FRAMES_PER_RECORDING, (label, pid, len(frames))
+            feats[(label, pid)] = window_features(frames)
+    return feats
+
+
+def stack_features(feats, ids):
+    X = np.concatenate([feats[(label, pid)] for pid in ids for _, label in ACTIVITIES], axis=0)
+    y = np.concatenate([np.full(len(feats[(label, pid)]), label, dtype=np.int64)
+                        for pid in ids for _, label in ACTIVITIES])
+    return X, y
+
+
+def log_fit_row(t0, train_acc, val_acc):
+    """The one table row of a KNN fold, in the column layout of the ResNet50 runs.
+    KNN has no epochs, iterations or loss, so those columns show 'fit' and '-'."""
+    h, rem = divmod(int(time.time() - t0), 3600)
+    m, s = divmod(rem, 60)
+    tr = f"{train_acc * 100:11.2f}%" if train_acc is not None else f"{'-':>12}"
+    emit(f"| {'fit':>7} | {'-':>11} | {f'{h:02d}:{m:02d}:{s:02d}':>14} | {tr} | {val_acc * 100:11.2f}% "
+         f"| {'-':>12} | {'-':>12} | {'-':>15} |")
+
+
+def run_fold_knn(method, seed, recs, stats, train_ids, val_ids, test_pid):
+    """Fit k-nearest neighbours on train_ids, report validation on val_ids, test on test_pid. Returns a result dict."""
+    fold_start = time.time()
+    emit(f"\n[{method} | seed {seed}] test participant P{test_pid}, validation "
+         + ", ".join(f"P{p}" for p in val_ids) + f", training on {len(train_ids)} participants")
+    base, idle = split_method(method)                # "norm_recording+knn" -> "norm_recording"
+    set_seed(seed * 1000 + test_pid)
+    ids = sorted(list(train_ids) + list(val_ids) + [test_pid])
+    if base in FIT_METHODS:                          # PCA / z-score statistics differ per fold
+        feats = knn_features(recs, base, fit_state(base, stats, train_ids), ids)
+    else:                                            # nothing is fitted: compute once, reuse for every fold
+        if _KNN_CACHE["base"] != base:
+            emit(f"Computing features of all recordings ({len(KNN_FEATURES)} per channel) ...")
+            _KNN_CACHE.update(base=None, feats=None)
+            gc.collect()
+            _KNN_CACHE.update(base=base, feats=knn_features(recs, base, None, ids))
+        feats = _KNN_CACHE["feats"]
+    Xtr, ytr = stack_features(feats, train_ids)
+    Xva, yva = stack_features(feats, val_ids)
+    Xte, yte = stack_features(feats, [test_pid])
+    emit(f"Windows: train {len(ytr)}, validation {len(yva)}, test {len(yte)}; features per window {Xtr.shape[1]}")
+
+    emit("Training on CPU (all cores).")
+    t0 = time.time()
+    clf = make_pipeline(StandardScaler(), KNeighborsClassifier(**KNN_PARAMS)).fit(Xtr, ytr)
+    labels = np.arange(NUM_CLASSES)
+    val_acc = float((clf.predict(Xva) == yva).mean())
+    train_acc = None                                 # accuracy on a random sample of the training windows
+    if KNN_TRAIN_ACC_WINDOWS:
+        pick = np.random.RandomState(seed).choice(len(ytr), min(KNN_TRAIN_ACC_WINDOWS, len(ytr)), replace=False)
+        train_acc = float((clf.predict(Xtr[pick]) == ytr[pick]).mean())
+    print_header()                                   # the same table as the ResNet50 runs: one row, no epochs
+    log_fit_row(t0, train_acc, val_acc)
+    emit("|======================================================================================================================|")
+    y_pred = clf.predict(Xte)
+    accuracy = float((y_pred == yte).mean())
+    macro_f1 = f1_score(yte, y_pred, labels=labels, average="macro", zero_division=0)
+    per_class = f1_score(yte, y_pred, labels=labels, average=None, zero_division=0)
+    cm = confusion_matrix(yte, y_pred, labels=labels)
+    emit(f"Test participant P{test_pid}: macro-F1 {macro_f1:.4f} | accuracy {accuracy:.4f}")
+    emit(format_matrix(cm))
+    return {
+        "method": method, "seed": seed, "test_pid": test_pid, "val_pids": list(val_ids),
+        "n_train_participants": len(train_ids),
+        "macro_f1": float(macro_f1), "accuracy": accuracy,
+        "per_class_f1": [float(v) for v in per_class],
+        "iterations": 0, "epochs": 0, "best_epoch": 0, "best_val_loss": None,
+        "best_val_acc": val_acc, "train_acc_last": train_acc, "stopped_early": False,
+        "minutes": (time.time() - fold_start) / 60, "confusion_matrix": cm.tolist(),
+    }
+
+
+# ---------------------------------------------------------------------------
 # Stored results
 # ---------------------------------------------------------------------------
 def load_rows():
@@ -676,6 +822,11 @@ def method_info(name):
     if uses_adabn(name):
         desc += " + test-participant batch-norm statistics"
         params = (params + "; " if params != "-" else "") + "batch-norm statistics recomputed on the test participant's unlabeled windows"
+    if uses_knn(name):
+        desc += " + KNN classifier"
+        knn_settings = (", ".join(f"{k}={v}" for k, v in KNN_PARAMS.items()) + f"; {len(KNN_FEATURES) * NUM_CHANNELS} "
+                        f"features per window (" + ", ".join(KNN_FEATURES) + ") standardized with the training windows")
+        params = (params + "; " if params != "-" else "") + knn_settings
     if not idle:
         return desc, applied, fitted, params
     rule = (f"drop windows with {IDLE_SCORE} activity < {IDLE_FACTOR:g} x the median of the same recording "
@@ -727,11 +878,13 @@ def make_report():
     for r in rows:
         by.setdefault(r["method"], {}).setdefault(r["seed"], {})[r["test_pid"]] = r
     methods = [m for m in METHODS if m in by] + [m for m in by if m not in METHODS]
+    if REPORT_METHODS is not None:
+        methods = [m for m in REPORT_METHODS if m in by]
     summ = {m: summarize(by[m]) for m in methods}
     base = summ.get(BASELINE)
     n_planned_folds = max(len(s["pids"]) for s in summ.values())
 
-    out = ["# Leave-one-out results, paper protocol",
+    out = ["# Leave-one-out results, improved protocol",
            f"Location {LOCATION}, receiver {RECEIVER}. Generated {datetime.now():%Y-%m-%d %H:%M}.", "",
            "Macro-F1 over the 7 classes on the held-out participant. 'Std (folds)' is the standard deviation "
            "across held-out participants of the seed-averaged macro-F1; 'Std (seeds)' is the standard deviation "
@@ -792,6 +945,13 @@ def make_report():
         ["Seeds", ", ".join(str(s) for s in SEEDS)],
         ["Metric", "macro-F1 (unweighted mean of the 7 per-class F1 scores), accuracy also stored"],
     ]
+    if any(uses_knn(m) for m in methods):                 # the network rows describe the ResNet50 methods only
+        for row in common_rows:
+            if row[0] in ("Network", "Normalization", "Optimizer", "Early stopping", "Batch norm"):
+                row[0] += " (ResNet50 methods)"
+        common_rows.insert(-1, ["KNN methods (+knn)", "no epochs, no early stopping and no GPU; the same windows, folds and "
+                                "validation participants; the validation participants are used only for the validation "
+                                "accuracy in the table; the scalar-mean subtraction is not applied (features are standardized)"])
     if any(split_method(m)[1] for m in methods):
         common_rows.insert(-1, ["Idle windows (methods ending +idle)",
                                 f"score = {IDLE_SCORE} of each channel over the window, averaged over 270 channels, computed on the raw "
@@ -823,10 +983,12 @@ def main():
 
     for method in METHODS:
         assert split_method(method)[0] in VALID_METHODS, f"Unknown method: {method}"
+        if uses_knn(method):
+            assert not split_method(method)[1], f"{method}: '+knn' cannot be combined with '+idle'"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     print("This is for leave one out data analysis for Wi-Gitation dataset by using "
-          "ResNet50 for location 1 Receiver 0 analysis (improved protocol)")
+          "ResNet50 and k-nearest neighbours for location 1 Receiver 0 analysis (improved protocol)")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Device: {device}")
 
@@ -845,7 +1007,8 @@ def main():
     if any(split_method(m)[1] for m in METHODS):
         IDLE_KEEP.update(compute_idle_masks(recs))           # once, from the raw recordings
 
-    onnx_model = onnx.load(ONNX_PATH)
+    need_resnet = any(not uses_knn(m) for m in METHODS)
+    onnx_model = onnx.load(ONNX_PATH) if need_resnet else None     # the ONNX file is not needed for KNN-only runs
     criterion = nn.CrossEntropyLoss()
 
     for seed in SEEDS:                                       # seed outermost: a full single-seed table comes first
@@ -864,8 +1027,11 @@ def main():
             for test_pid in todo:
                 val_ids = [p for p in sorted(ids, reverse=True) if p != test_pid][:VALIDATION_COUNT]
                 train_ids = [p for p in ids if p != test_pid and p not in val_ids]
-                row = run_fold(method, seed, recs_m, stats, train_ids, val_ids, test_pid,
-                               device, onnx_model, criterion)
+                if uses_knn(method):
+                    row = run_fold_knn(method, seed, recs_m, stats, train_ids, val_ids, test_pid)
+                else:
+                    row = run_fold(method, seed, recs_m, stats, train_ids, val_ids, test_pid,
+                                   device, onnx_model, criterion)
                 append_row(row)
                 done.add((method, seed, test_pid))
             if recs_m is not recs:

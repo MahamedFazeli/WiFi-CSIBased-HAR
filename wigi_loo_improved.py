@@ -101,6 +101,8 @@ NUM_CLASSES = len(ACTIVITIES)
 #   zscore_window  z-score of every 270 x 200 window on its own (no fitting)
 #   zscore_channel z-score per channel (270), mean/std fitted on the training participants only
 #   norm_recording each recording on its own: per-channel mean subtracted, divided by its std (no fitting)
+#   norm_participant  each participant normalised over ALL 7 of their recordings together: per-channel mean
+#                  subtracted, divided by the std of the pooled data (classes mixed, no class grouping, no fitting)
 #   pca_drop       PCA that REMOVES the top PCA_DROP_COMPONENTS components (fitted on the training participants only)
 #   <method>+adabn the same method, but the batch-norm statistics used for the test are recomputed on the
 #                  test participant's own (unlabeled) windows instead of the training windows
@@ -110,7 +112,9 @@ NUM_CLASSES = len(ACTIVITIES)
 #   <method>+idle  the same method, with idle windows dropped (see IDLE_* below), e.g. "none+idle"
 #   <method>+knn   the same preprocessing, but k-nearest neighbours on hand-crafted features instead of the
 #                  ResNet50 (see KNN_* below), e.g. "none+knn", "norm_recording+knn"
-METHODS = ["none+knn", "norm_recording+knn", "butter+knn", "dwt+knn", "pca10+knn"]
+METHODS = ["norm_participant"]            # new: normalisation over all 7 activities together (ResNet50)
+#METHODS = ["norm_participant+adabn", "norm_participant+knn"]       # the same normalisation with KNN as well
+#METHODS = ["none+knn", "norm_recording+knn", "butter+knn", "dwt+knn", "pca10+knn"]
 #METHODS = [ "none+adabn", "norm_recording+adabn"]                   # ResNet50 runs; run the no-preprocessing baseline first
 BASELINE = "none"
 SEEDS = [5]                           # one seed first (KNN is deterministic: one seed is enough)
@@ -389,13 +393,33 @@ def normalize_recording(x):
     return (x - x.mean(axis=0, keepdims=True)) / (x.std(axis=0, keepdims=True) + ZSCORE_EPS)
 
 
+def normalize_participant(recs):
+    """Per participant and channel: mean / std over ALL of that participant's recordings (all 7 activities
+    together); every recording of that participant is normalised with those numbers. The statistics mix the
+    classes, so the recording boundaries (one activity per recording) are not used, unlike norm_recording.
+    No labels are used, but the test participant's whole unlabeled data is, as with +adabn."""
+    out = {label: {} for label in recs}
+    pids = set.union(*[set(per_pid) for per_pid in recs.values()])
+    for pid in pids:
+        labels = [label for label in recs if pid in recs[label]]
+        allx = np.concatenate([recs[label][pid] for label in labels], axis=0)
+        mu = allx.mean(axis=0, keepdims=True)
+        sd = allx.std(axis=0, keepdims=True) + ZSCORE_EPS
+        for label in labels:
+            out[label][pid] = ((recs[label][pid] - mu) / sd).astype(np.float32)
+    return out
+
+
 STAGE1 = {"butter": butterworth_lowpass, "dwt": dwt_denoise, "norm_recording": normalize_recording}
 FIT_METHODS = {"pca10", "zscore_channel", "pca_drop"}
-VALID_METHODS = {"none", "butter", "dwt", "pca10", "zscore_window", "zscore_channel", "norm_recording", "pca_drop"}
+VALID_METHODS = {"none", "butter", "dwt", "pca10", "zscore_window", "zscore_channel", "norm_recording", "pca_drop",
+                 "norm_participant"}
 
 
 def apply_stage1(method, recs):
     """Run the per-recording filter of a method once over all recordings."""
+    if method == "norm_participant":
+        return normalize_participant(recs)
     if method not in STAGE1:
         return recs
     fn = STAGE1[method]
@@ -808,6 +832,8 @@ METHOD_INFO = {
                       f"mean/std of the window itself, eps {ZSCORE_EPS}"),
     "norm_recording": ("Per-recording normalization", "each recording, before windowing", "no",
                        f"per-channel mean subtracted and divided by the recording's own std, eps {ZSCORE_EPS}"),
+    "norm_participant": ("Per-participant normalization (all activities)", "each participant's 7 recordings together, before windowing",
+                         "no", f"per-channel mean subtracted and divided by the std of the participant's pooled recordings, eps {ZSCORE_EPS}"),
     "pca_drop": ("PCA, top components removed", "each recording, across the 270 channels, before windowing",
                  "training participants only", f"top {PCA_DROP_COMPONENTS} components removed, 270 channels kept"),
     "zscore_channel": ("Z-score per channel (train statistics)", "each recording, before windowing",
